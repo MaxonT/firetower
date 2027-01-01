@@ -1,0 +1,35 @@
+name: firetower full test
+on:
+  push:
+    branches: ["tmp/ci-*"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.90.0
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: just
+      - run: sudo apt-get update && sudo apt-get install -y tmux
+      - run: |
+          git config --global user.name firetower
+          git config --global user.email ci@firetower.cloud
+      - run: pnpm install --frozen-lockfile
+        working-directory: web
+      - run: pnpm install --frozen-lockfile
+        working-directory: desktop
+      - run: pnpm install --frozen-lockfile
+        working-directory: mobile
+      - run: just test
